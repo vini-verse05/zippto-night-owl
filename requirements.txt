@@ -4,4 +4,4 @@ numpy
 scipy
 statsmodels
 plotly
-streamlit
+streamlit>=1.69
