@@ -52,4 +52,4 @@ def build(out, files):
 build("cfo_memo.pdf", ["cfo_memo.md"])
 build("report.pdf", ["cfo_memo.md", "data_quality_log.md", "unit_economics.md",
                      "night_scenario.md", "experiment.md", "answers.md",
-                     "ai_judgment.md"])
+                     "bonus.md", "ai_judgment.md"])
