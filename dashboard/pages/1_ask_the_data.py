@@ -21,6 +21,26 @@ def database():
     return con, schema
 
 con, schema = database()
+@st.cache_resource
+def gemini():
+    """Client plus the Flash text models this key can actually see."""
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"],
+                          http_options=types.HttpOptions(api_version="v1beta"))
+    skip = ("image", "tts", "audio", "live", "embedding")
+    models = [m.name.removeprefix("models/") for m in client.models.list()
+              if "generateContent" in (m.supported_actions or [])
+              and "flash" in m.name and not any(w in m.name for w in skip)]
+    return client, sorted(models, reverse=True)
+
+try:
+    client, models = gemini()
+except Exception as e:
+    st.error(f"Could not connect to Gemini: {e}")
+    st.stop()
+if not models:
+    st.error("This API key has no Flash text model. Create a new key in AI Studio.")
+    st.stop()
+model = st.selectbox("Model (try another if one fails)", models)
 question = st.text_input("Question", placeholder="Night orders by city since launch?")
 
 if st.button("Ask") and question:
@@ -32,9 +52,8 @@ Margin before store cost = net_revenue - rider_cost - packaging_cost.
 Night contribution margin = that sum for night orders since launch, minus
 sum(store_cost) from store_nights (never join the two tables row by row)."""
     try:
-        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
         reply = client.models.generate_content(
-            model="gemini-flash-latest", contents=question,
+            model=model, contents=question,
             config=types.GenerateContentConfig(system_instruction=system))
         sql = reply.text or ""
         sql = sql.replace("```sql", "").replace("```", "").strip()
