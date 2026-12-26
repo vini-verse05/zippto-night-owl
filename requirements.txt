@@ -5,3 +5,4 @@ scipy
 statsmodels
 plotly
 streamlit>=1.69
+google-genai

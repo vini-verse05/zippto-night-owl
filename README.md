@@ -9,3 +9,7 @@
 5. `python src/02_clean.py`
 6. `python src/03_unit_economics.py`
 7. `python src/04_questions.py`
+
+## check the app at:
+
+https://zippto-night-owl-wh7z88xvbtbvdqstqwctzf.streamlit.app/
